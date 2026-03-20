@@ -82,3 +82,9 @@ li { margin-bottom: 0.4rem; }
 .result-item { display: flex; justify-content: space-between; align-items: baseline; }
 .result-label { font-size: 0.9rem; color: #555; }
 .result-value { font-size: 1.4rem; font-weight: 600; color: #111; }
+
+.result-item--guidance { border-top: 1px solid #eee; padding-top: 0.75rem; margin-top: 0.25rem; }
+.result-value--guidance { font-size: 1rem; font-weight: 500; }
+.result-value--ok   { color: #1a7f37; }
+.result-value--warn { color: #92400e; }
+.result-value--stop { color: #b91c1c; }

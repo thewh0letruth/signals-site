@@ -3,12 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>afford | Signals by BemmTech</title>
+  <title>Afford | Signals by BemmTech</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 <body>
-  <a href="/">← Back to Signals</a>
-  <h1>afford</h1>
-  <p>Starter page for afford.</p>
+  <nav><a href="/">← Back to Signals</a></nav>
+
+  <h1>Afford</h1>
+  <p>Check whether a purchase fits your cash flow before you commit.</p>
+
+  <form class="calc-form" id="calc" novalidate>
+    <div class="field">
+      <label for="price">Item price ($)</label>
+      <input type="number" id="price" min="0" step="1" placeholder="e.g. 800" />
+    </div>
+
+    <div class="field">
+      <label for="cash">Available cash ($)</label>
+      <input type="number" id="cash" min="0" step="1" placeholder="e.g. 500" />
+    </div>
+
+    <div class="field">
+      <label for="income">Monthly take-home income ($)</label>
+      <input type="number" id="income" min="0" step="100" placeholder="e.g. 4200" />
+    </div>
+
+    <div class="field">
+      <label for="expenses">Monthly essential expenses ($)</label>
+      <input type="number" id="expenses" min="0" step="100" placeholder="e.g. 2800" />
+    </div>
+  </form>
+
+  <section class="results" id="results" aria-live="polite">
+    <div class="result-item">
+      <span class="result-label">Cash gap / surplus</span>
+      <span class="result-value" id="out-gap">—</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">% of monthly free cash</span>
+      <span class="result-value" id="out-pct">—</span>
+    </div>
+    <div class="result-item result-item--guidance">
+      <span class="result-value result-value--guidance" id="out-guidance">—</span>
+    </div>
+  </section>
+
+  <script>
+    const price    = document.getElementById('price');
+    const cash     = document.getElementById('cash');
+    const income   = document.getElementById('income');
+    const expenses = document.getElementById('expenses');
+    const outGap      = document.getElementById('out-gap');
+    const outPct      = document.getElementById('out-pct');
+    const outGuidance = document.getElementById('out-guidance');
+
+    function fmt(n) {
+      return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+      const p = parseFloat(price.value);
+      const c = parseFloat(cash.value);
+      const inc = parseFloat(income.value);
+      const exp = parseFloat(expenses.value);
+
+      const hasPrice = p > 0;
+      const hasCash  = !isNaN(c) && cash.value !== '';
+      const hasFlow  = inc > 0 && !isNaN(exp) && expenses.value !== '';
+
+      if (!hasPrice) {
+        outGap.textContent      = '—';
+        outPct.textContent      = '—';
+        outGuidance.textContent = '—';
+        outGuidance.className   = 'result-value result-value--guidance';
+        return;
+      }
+
+      // Cash gap/surplus
+      if (hasCash) {
+        const gap = c - p;
+        outGap.textContent = (gap >= 0 ? '+' : '−') + fmt(gap);
+        outGap.style.color = gap >= 0 ? '#1a7f37' : '#b91c1c';
+      } else {
+        outGap.textContent = '—';
+        outGap.style.color = '';
+      }
+
+      // % of free cash and guidance
+      if (hasFlow) {
+        const free = inc - exp;
+        if (free <= 0) {
+          outPct.textContent      = 'N/A';
+          outGuidance.textContent = 'No free cash this month.';
+          outGuidance.className   = 'result-value result-value--guidance result-value--warn';
+        } else {
+          const pct = (p / free) * 100;
+          outPct.textContent = pct.toFixed(1) + '%';
+
+          let msg, cls;
+          if (pct <= 10) {
+            msg = 'Easily affordable — minor impact on free cash.';
+            cls = 'result-value result-value--guidance result-value--ok';
+          } else if (pct <= 33) {
+            msg = 'Manageable — worth a pause, but within range.';
+            cls = 'result-value result-value--guidance result-value--ok';
+          } else if (pct <= 75) {
+            msg = 'Significant — this will stretch your month.';
+            cls = 'result-value result-value--guidance result-value--warn';
+          } else {
+            msg = 'Not advisable — exceeds most of your free cash.';
+            cls = 'result-value result-value--guidance result-value--stop';
+          }
+          outGuidance.textContent = msg;
+          outGuidance.className   = cls;
+        }
+      } else {
+        outPct.textContent      = '—';
+        outGuidance.textContent = '—';
+        outGuidance.className   = 'result-value result-value--guidance';
+      }
+    }
+
+    [price, cash, income, expenses].forEach(el => el.addEventListener('input', calculate));
+  </script>
 </body>
 </html>
