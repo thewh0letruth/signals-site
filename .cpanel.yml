@@ -1,0 +1,4 @@
+---
+deployment:
+  tasks:
+    - /usr/bin/rsync -av --delete --exclude='.git' ./ /home/bemmkrcy/public_html/signals/
