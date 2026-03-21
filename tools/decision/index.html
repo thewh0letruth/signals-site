@@ -3,12 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>decision | Signals by BemmTech</title>
+  <title>Decision | Signals by BemmTech</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 <body>
-  <a href="/">← Back to Signals</a>
-  <h1>decision</h1>
-  <p>Starter page for decision.</p>
+  <nav><a href="/">← Back to Signals</a></nav>
+
+  <h1>Decision</h1>
+  <p>Score two options across four criteria and get a weighted recommendation.</p>
+
+  <form class="calc-form" id="calc" novalidate>
+    <div class="option-grid">
+
+      <div class="option-col">
+        <h2 class="option-heading">Option A</h2>
+        <div class="field">
+          <label for="a-name">Name</label>
+          <input type="text" id="a-name" placeholder="e.g. Hire a contractor" />
+        </div>
+        <div class="field">
+          <label for="a-impact">Impact <span class="hint">(1–10)</span></label>
+          <input type="number" id="a-impact" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+        <div class="field">
+          <label for="a-value">Value for cost <span class="hint">(1–10)</span></label>
+          <input type="number" id="a-value" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+        <div class="field">
+          <label for="a-ease">Ease of execution <span class="hint">(1–10)</span></label>
+          <input type="number" id="a-ease" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+        <div class="field">
+          <label for="a-speed">Speed <span class="hint">(1–10)</span></label>
+          <input type="number" id="a-speed" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+      </div>
+
+      <div class="option-col">
+        <h2 class="option-heading">Option B</h2>
+        <div class="field">
+          <label for="b-name">Name</label>
+          <input type="text" id="b-name" placeholder="e.g. Do it in-house" />
+        </div>
+        <div class="field">
+          <label for="b-impact">Impact <span class="hint">(1–10)</span></label>
+          <input type="number" id="b-impact" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+        <div class="field">
+          <label for="b-value">Value for cost <span class="hint">(1–10)</span></label>
+          <input type="number" id="b-value" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+        <div class="field">
+          <label for="b-ease">Ease of execution <span class="hint">(1–10)</span></label>
+          <input type="number" id="b-ease" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+        <div class="field">
+          <label for="b-speed">Speed <span class="hint">(1–10)</span></label>
+          <input type="number" id="b-speed" min="1" max="10" step="1" placeholder="1–10" />
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+  <section class="results" id="results" aria-live="polite">
+    <div class="result-item">
+      <span class="result-label" id="label-a">Option A score</span>
+      <span class="result-value" id="out-a">—</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label" id="label-b">Option B score</span>
+      <span class="result-value" id="out-b">—</span>
+    </div>
+    <div class="result-item result-item--guidance">
+      <span class="result-value result-value--guidance" id="out-winner">—</span>
+    </div>
+  </section>
+
+  <script>
+    const ids = ['a-name','a-impact','a-value','a-ease','a-speed',
+                 'b-name','b-impact','b-value','b-ease','b-speed'];
+    const el = {};
+    ids.forEach(id => el[id] = document.getElementById(id));
+
+    const outA    = document.getElementById('out-a');
+    const outB    = document.getElementById('out-b');
+    const labelA  = document.getElementById('label-a');
+    const labelB  = document.getElementById('label-b');
+    const winner  = document.getElementById('out-winner');
+
+    const W = { impact: 0.4, value: 0.2, ease: 0.2, speed: 0.2 };
+
+    function score(prefix) {
+      const impact = parseFloat(el[prefix + '-impact'].value);
+      const value  = parseFloat(el[prefix + '-value'].value);
+      const ease   = parseFloat(el[prefix + '-ease'].value);
+      const speed  = parseFloat(el[prefix + '-speed'].value);
+      if ([impact, value, ease, speed].some(isNaN)) return null;
+      return (impact * W.impact + value * W.value + ease * W.ease + speed * W.speed);
+    }
+
+    function clamp(n) { return Math.min(10, Math.max(1, n)); }
+
+    function calculate() {
+      const nameA = el['a-name'].value.trim() || 'Option A';
+      const nameB = el['b-name'].value.trim() || 'Option B';
+
+      labelA.textContent = nameA + ' score';
+      labelB.textContent = nameB + ' score';
+
+      const sA = score('a');
+      const sB = score('b');
+
+      outA.textContent = sA !== null ? sA.toFixed(2) + ' / 10' : '—';
+      outB.textContent = sB !== null ? sB.toFixed(2) + ' / 10' : '—';
+
+      if (sA === null || sB === null) {
+        winner.textContent = '—';
+        winner.className = 'result-value result-value--guidance';
+        return;
+      }
+
+      const diff = Math.abs(sA - sB);
+
+      if (diff < 0.5) {
+        winner.textContent = 'Too close to call — consider which matters most to you.';
+        winner.className = 'result-value result-value--guidance result-value--warn';
+      } else {
+        const winName = sA > sB ? nameA : nameB;
+        const margin  = diff >= 2 ? 'clearly' : 'narrowly';
+        winner.textContent = winName + ' wins ' + margin + ' (' + diff.toFixed(2) + ' pt gap).';
+        winner.className = 'result-value result-value--guidance result-value--ok';
+      }
+    }
+
+    ids.forEach(id => el[id].addEventListener('input', calculate));
+  </script>
 </body>
 </html>
