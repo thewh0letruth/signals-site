@@ -1,4 +1,15 @@
 ---
 deployment:
   tasks:
-    - /usr/bin/rsync -av --delete --exclude='.git' ./ /home/bemmkrcy/public_html/signals/
+    - export DEPLOYPATH=/home/bemmkrcy/public_html/signals/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp index.html $DEPLOYPATH
+    - /bin/cp favicon.ico $DEPLOYPATH
+    - /bin/mkdir -p $DEPLOYPATH/assets/css
+    - /bin/cp assets/css/style.css $DEPLOYPATH/assets/css/style.css
+    - /bin/mkdir -p $DEPLOYPATH/tools/time-worth
+    - /bin/cp tools/time-worth/index.html $DEPLOYPATH/tools/time-worth/index.html
+    - /bin/mkdir -p $DEPLOYPATH/tools/afford
+    - /bin/cp tools/afford/index.html $DEPLOYPATH/tools/afford/index.html
+    - /bin/mkdir -p $DEPLOYPATH/tools/decision
+    - /bin/cp tools/decision/index.html $DEPLOYPATH/tools/decision/index.html
